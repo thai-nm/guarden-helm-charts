@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "miniflux.fullname" . }}-miniflux
+  labels:
+    app: miniflux
+  {{- include "miniflux.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.miniflux.replicas }}
+  selector:
+    matchLabels:
+      app: miniflux
+    {{- include "miniflux.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: miniflux
+      {{- include "miniflux.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        - name: ADMIN_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: admin-username
+              name: miniflux-secrets
+        - name: ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: admin-password
+              name: miniflux-secrets
+        - name: CREATE_ADMIN
+          value: {{ quote .Values.miniflux.miniflux.env.createAdmin }}
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: db-connection-string
+              name: miniflux-secrets
+        - name: RUN_MIGRATIONS
+          value: {{ quote .Values.miniflux.miniflux.env.runMigrations }}
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.miniflux.miniflux.image.repository }}:{{ .Values.miniflux.miniflux.image.tag
+          | default .Chart.AppVersion }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        name: miniflux
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        resources: {}
+      restartPolicy: Always

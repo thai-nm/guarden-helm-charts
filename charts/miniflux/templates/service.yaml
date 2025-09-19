@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "miniflux.fullname" . }}-miniflux
+  labels:
+    app: miniflux
+  {{- include "miniflux.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.miniflux.type }}
+  selector:
+    app: miniflux
+    {{- include "miniflux.selectorLabels" . | nindent 4 }}
+  ports:
+  {{- .Values.miniflux.ports | toYaml | nindent 2 }}
