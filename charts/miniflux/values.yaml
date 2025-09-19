@@ -1,0 +1,16 @@
+kubernetesClusterDomain: cluster.local
+miniflux:
+  miniflux:
+    env:
+      createAdmin: "1"
+      runMigrations: "1"
+    image:
+      repository: miniflux/miniflux
+      tag: 2.2.12
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  replicas: 1
+  type: ClusterIP
