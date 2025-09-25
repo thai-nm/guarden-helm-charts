@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "miniflux.fullname" . }}-miniflux
+  name: miniflux
   labels:
     app: miniflux
   {{- include "miniflux.labels" . | nindent 4 }}

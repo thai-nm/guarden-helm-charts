@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "miniflux.fullname" . }}-miniflux
+  name: miniflux
   labels:
     app: miniflux
   {{- include "miniflux.labels" . | nindent 4 }}
